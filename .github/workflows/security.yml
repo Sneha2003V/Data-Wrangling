@@ -1,0 +1,22 @@
+# Looks through the files for passwords, API keys and tokens, on every push and every Monday.
+name: security
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "30 3 * * 1"   # Mondays 03:30 UTC = 09:00 in India
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan the files for keys and passwords (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.18.4 \
+            detect --no-git --source=/repo --redact --verbose

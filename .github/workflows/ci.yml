@@ -1,0 +1,23 @@
+# Runs the notebook from top to bottom on every push, so a cell that stops working shows up straight away.
+# The packages are the ones the notebook imports; there is no requirements.txt yet.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  run-notebook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install nbconvert ipykernel pandas numpy matplotlib seaborn
+      - name: Run the notebook
+        run: jupyter nbconvert --to notebook --execute --output /tmp/executed.ipynb "Smart City Sensor Data.ipynb"
