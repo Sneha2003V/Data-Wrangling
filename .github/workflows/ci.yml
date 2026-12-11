@@ -1,5 +1,8 @@
 # Runs the notebook from top to bottom on every push, so a cell that stops working shows up straight away.
 # The packages are the ones the notebook imports; there is no requirements.txt yet.
+# pandas is held below 2.0 because cells 10 and 16 call df.drop(columns=..., axis=1), which pandas 2 rejects
+# ("Cannot specify both 'axis' and 'index'/'columns'"). Deleting `, axis=1` from those two lines fixes it;
+# then the pandas<2 and numpy<2 limits below can go.
 name: ci
 
 on:
@@ -18,6 +21,6 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install
-        run: pip install nbconvert ipykernel pandas numpy matplotlib seaborn
+        run: pip install nbconvert ipykernel "pandas<2" "numpy<2" matplotlib seaborn
       - name: Run the notebook
         run: jupyter nbconvert --to notebook --execute --output /tmp/executed.ipynb "Smart City Sensor Data.ipynb"
